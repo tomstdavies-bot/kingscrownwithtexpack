@@ -1,0 +1,43 @@
+name: Build KingsCrown
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build KingsCrown Plugin
+        run: mvn -B clean package
+
+      - name: Check Plugin
+        run: unzip -l target/KingsCrown.jar | grep plugin.yml
+
+      - name: Build Resource Pack
+        run: |
+          cd resource-pack
+          zip -r ../KingsCrown-pack.zip .
+
+      - name: Upload Plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: KingsCrown-plugin
+          path: target/KingsCrown.jar
+
+      - name: Upload Resource Pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: KingsCrown-resource-pack
+          path: KingsCrown-pack.zip
